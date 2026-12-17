@@ -15,6 +15,7 @@ and compare four ways of fixing them. Python 3, standard library only.
 | `modes/queue_mode.py` | Member 5 | `queue` mode |
 | `modes/mapreduce.py` | Member 6 | `mapreduce` mode |
 | `benchmark.py` | Member 7 | Runs every mode and saves the times to a CSV |
+| `run_grid.py` | Stage 3 | Runs the fixed Stage 3 grid (sequential + mapreduce) for one machine |
 | `results/` | Members 2, 3, 7 | CSV files and screenshots |
 
 ## How to run
@@ -24,7 +25,53 @@ and compare four ways of fixing them. Python 3, standard library only.
 
 Options: `--mode` (nosync, lock, lock_batched, queue, mapreduce), `-p` processes,
 `-r` repeats, and the Stage 1 options `-n`, `-m`, `-c`, `--seed`.
-Always keep seed 42 and the defaults N = 100, M = 4, C = 2,000 unless told otherwise.
+Always keep seed 42 and M = 4, C = 2,000. N = 100 is the Assignment 2 default; Stage 3 uses
+the larger N values listed below.
+
+## Stage 3: benchmark setup (same for every machine)
+
+The code is already parallel (map-reduce mode) and needs no changes. Only the input
+sizes change. We increase **N** (basket items), not C: every worker builds its own copy of
+the trigram index of all M × C listings, so a larger C also raises the start-up cost of every
+process, while a larger N only adds work. `N` cannot exceed `C` (the generator uses
+`min(N, C)`), so N = 2000 is the maximum when C = 2000.
+
+Fixed for everyone: **M = 4, C = 2000, seed = 42**, modes **sequential + mapreduce**,
+**p = 1, 2, 4, 8**, default repeats (5).
+
+| Size | Settings | Comparisons (N × M × C) | Expected sequential time* |
+| --- | --- | --- | --- |
+| S | N = 100 (Assignment 2 default) | 0.8M | ~0.5 s |
+| M | N = 500 | 4M | ~2.5 s |
+| L | N = 1000 | 8M | ~5 s |
+| XL | N = 2000 (maximum when C = 2000) | 16M | ~10 s |
+| XXL (optional) | N = 2000, M = 8, C = 4000 | 64M | ~40 s |
+
+\*Estimated from the 0.51 s sequential baseline of the Assignment 2 run
+(`results/benchmark.csv`). The measured times are in the `results/stage3_*.csv` files.
+
+### Exact commands
+
+`benchmark.py` overwrites its CSV, so every size gets its own file. Replace `A` by your
+machine label (`A` = Machine 1, `B` = Machine 2).
+
+    python benchmark.py --modes mapreduce -p 1 2 4 8 -n 100  -m 4 -c 2000 --csv results/stage3_A_N100.csv
+    python benchmark.py --modes mapreduce -p 1 2 4 8 -n 500  -m 4 -c 2000 --csv results/stage3_A_N500.csv
+    python benchmark.py --modes mapreduce -p 1 2 4 8 -n 1000 -m 4 -c 2000 --csv results/stage3_A_N1000.csv
+    python benchmark.py --modes mapreduce -p 1 2 4 8 -n 2000 -m 4 -c 2000 --csv results/stage3_A_N2000.csv
+
+Optional XXL:
+
+    python benchmark.py --modes mapreduce -p 1 2 4 8 -n 2000 -m 8 -c 4000 --csv results/stage3_A_XXL.csv
+
+Or run the whole grid with one command (same settings, same file names):
+
+    python run_grid.py --machine A
+    python run_grid.py --machine A --xxl
+
+The whole grid takes about 15 to 20 minutes per machine. Do not run anything else while it
+runs, and keep the laptop plugged in. Each CSV contains the sequential baseline and the
+mapreduce runs; `CHECK` must be `CORRECT` in every row.
 
 ## The rules every mode must follow
 
@@ -113,3 +160,8 @@ Then open a pull request from your branch into `main` and merge it yourself.
 - Base version and `common.py` ready (Member 1): 12-11-26
 - All modes merged into `main`: 17-11-26
 - After that, the code is frozen and tagged `v1.0` for benchmarking. No changes after the tag.
+- Stage 3: the final version is tagged `v1.1-stage3` (adds only `run_grid.py` and this
+  README section; the algorithm code is unchanged). Both machines benchmark that tag:
+
+      git fetch --tags
+      git checkout v1.1-stage3
