@@ -113,20 +113,6 @@ Model ...", so also write down the real CPU name (Task Manager → Performance �
 CSV, `CHECK` must be `CORRECT` for every mode except `nosync`. If a step looks wrong (for
 example the sequential time jumps), rerun just that step: it overwrites its own CSV.
 
-## Stage 3 results – Machine A (i5-10210U)
-
-Machine A: Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz, 4 physical cores, 8 logical processors, approximately 7.8 GB RAM, Windows 11 Home (Build 26300), Python 3.14.0.
-
-Settings for every run: M = 4, C = 2000, seed = 42, p = 1, 2, 4, 6, 8, 5 repeats.
-
-| File | What it is | Use |
-| --- | --- | --- |
-| `stage3_A_N100.csv` | sequential + mapreduce, N = 100 | Results |
-| `stage3_A_N500.csv` | sequential + mapreduce, N = 500 | Results |
-| `stage3_A_N1000.csv` | sequential + mapreduce, N = 1000 | Results |
-| `stage3_A_N2000.csv` | sequential + mapreduce, N = 2000 | Results |
-
-All five process configurations (p = 1, 2, 4, 6, 8) are included in the updated MapReduce results for each input size. The original sequential baseline results were retained.
 
 ## The rules every mode must follow
 
