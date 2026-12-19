@@ -113,6 +113,57 @@ Model ...", so also write down the real CPU name (Task Manager → Performance �
 CSV, `CHECK` must be `CORRECT` for every mode except `nosync`. If a step looks wrong (for
 example the sequential time jumps), rerun just that step: it overwrites its own CSV.
 
+## Machine A – Benchmark Results
+
+### Hardware and Software Specifications
+
+| Component | Specification |
+| --- | --- |
+| CPU | Intel Core i5-10210U @ 1.60 GHz |
+| Physical Cores | 4 |
+| Logical Processors | 8 |
+| RAM | 7.8 GB |
+| Operating System | Windows 11 Home (Build 26300) |
+| Python Version | 3.14.0 |
+| Power Plan | High Performance |
+
+### Benchmark Configuration
+
+Machine A experiments were conducted using the following fixed settings:
+
+- M = 4
+- C = 2000
+- Seed = 42
+- Processes (p) = 1, 2, 4, 6, 8
+- Repeats = 5
+- Modes: Sequential and MapReduce
+
+The P=6 MapReduce experiments were conducted separately and then added to the original Machine A CSV files. The original Sequential results were retained without duplication.
+
+### Additional P=6 Results
+
+| N | Sequential Mean Time (s) | MapReduce P=6 Mean Time (s) | Correctness |
+| ---: | ---: | ---: | --- |
+| 100 | 1.0367 | 1.8304 | 5/5 |
+| 500 | 4.7758 | 3.0671 | 5/5 |
+| 1000 | 9.2060 | 4.8041 | 5/5 |
+| 2000 | 19.1009 | 8.3992 | 5/5 |
+
+All five MapReduce P=6 runs produced correct results for every tested input size.
+
+### Updated Output Files
+
+The updated Machine A CSV files contain the original benchmark results plus the five additional MapReduce P=6 runs for each input size.
+
+| Input Size | Output File |
+| ---: | --- |
+| N = 100 | `results/stage3_A_N100.csv` |
+| N = 500 | `results/stage3_A_N500.csv` |
+| N = 1000 | `results/stage3_A_N1000.csv` |
+| N = 2000 | `results/stage3_A_N2000.csv` |
+
+Each updated file contains 30 runs: 5 Sequential runs and 25 MapReduce runs across p = 1, 2, 4, 6, and 8.
+
 ## The rules every mode must follow
 
 ### 1. One function, always the same signature
