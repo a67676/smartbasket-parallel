@@ -8,7 +8,7 @@ Finding and fixing these problems taught us five practical lessons:
 
 - **A correct answer does not prove the code is safe.** The cheapest-price result was correct in all 30 unprotected runs, but the code can still go wrong at any time. Check the code, not just the output [13].
 - **Python's shared values are not fully protected.** multiprocessing.Value has a built-in lock, but it protects reading and writing separately, not "add 1" as one step. It also made the unprotected version slow: it was slower than our version with a proper lock (17.05 s against 9.12 s on Machine A with 4 workers). Use one explicit lock for the whole update.
-- **Windows starts every worker from scratch.** Workers do not see the main program's variables, so shared data must be passed to them when they start, and every script needs the line if __name__ == "__main__".
+- **Windows starts every worker from scratch.** Workers do not see the main program's variables, so shared data must be passed to them when they start, and every script needs the line `if __name__ == "__main__":`.
 - **A queue can make the program hang.** A worker that sends results through a queue cannot finish until someone reads them [10]. The main program must read the queue while the workers are still running.
 - **Laptop timings are noisy.** A hot laptop or a program running in the background changed our times by up to 22%, so we repeated some runs. Comparing every result with the sequential answer caught errors that timing alone would miss.
 
