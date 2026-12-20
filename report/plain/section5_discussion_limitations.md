@@ -1,3 +1,5 @@
+§
+
 In short: running SmartBasket in parallel made it faster only when there was enough work to share. With a small basket (N = 100 items) every parallel version was slower than the normal one-step-at-a-time (sequential) program; the best was 0.76 times its speed. With a large basket (N = 2000 items) the parallel version was about 2.5 times faster on both laptops. All four fixes for race conditions always gave the correct answer. This section explains why, what limits our results, and what a new user of parallel programming can learn from them.
 
 ## 5.1. Race Conditions and Debugging Challenges
@@ -61,3 +63,5 @@ Our results come from two Windows laptops and made-up data, so they show a trend
 - **Not every version at every size.** The unprotected and lock-per-update versions were run only with 100 items, because with 2000 items they would make 16 million shared updates and take hours. Batched lock and queue were run with 2000 items only on Machine B.
 - **Noisy timings.** Each test was repeated five times and we report the average, without confidence intervals [22], [23]. Some tests varied by more than 15% between repeats.
 - **Fixed batch size.** Work was always sent to the workers in Python's default batch size; other sizes were not tried [25].
+
+§
